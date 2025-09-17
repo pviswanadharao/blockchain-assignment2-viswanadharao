@@ -1,57 +1,69 @@
-# Sample Hardhat 3 Beta Project (`node:test` and `viem`)
+# Blockchain Assignment 2 — Analyze Transactions on DIDLab  
 
-This project showcases a Hardhat 3 Beta project using the native Node.js test runner (`node:test`) and the `viem` library for Ethereum interactions.
+## Goal  
+Deploy a minimal ERC-20 token (**CampusCredit**) on Team 10’s DIDLab chain, generate **2 transfers** and **1 approval** with different gas tips, then analyze:  
+- Nonce  
+- Gas fields  
+- Base/priority fees  
+- Effective gas price  
+- Total fee  
+- Events/logs  
 
-To learn more about the Hardhat 3 Beta, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3 Beta](https://hardhat.org/hardhat3-beta-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+---
 
-## Project Overview
+## Project Setup  
+- Node.js v22 LTS  
+- Hardhat v3 (ESM mode, Viem integration)  
+- Installed dependencies:  
+  ```bash
+  npm install --save-dev hardhat @openzeppelin/contracts dotenv
 
-This example project includes:
+Repo Structure
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using [`node:test`](nodejs.org/api/test.html), the new Node.js native test runner, and [`viem`](https://viem.sh/).
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+contracts/         # CampusCredit.sol (ERC-20 token)
+scripts/           # deploy.ts, interact.ts, analyze.ts
+screenshots/       # Terminal outputs (compile, deploy, interact, analyze)
+hardhat.config.ts  # DIDLab network configuration
+report.md          # Detailed write-up (deployment, tx analysis, fee comparison)
+.gitignore         # Ignoring node_modules, env, cache, artifacts
 
-## Usage
+Deployment
 
-### Running Tests
+Contract: CampusCredit (CAMP)
+Decimals: 18
+Initial Supply: 1,000,000 CAMP
+Compiler: Solidity 0.8.24
+Deployment script: scripts/deploy.ts
+Deployed contract address:0x0b306bf915c4d645ff596e518faf3f9669b97016
 
-To run all the tests in the project, execute the following command:
+Transactions
+Tx1 — Transfer 100 CAMP (low tip)
+Priority fee: 1 gwei
+Effective gas price: ~1.11 gwei
+Event: Transfer(100 CAMP)
 
-```shell
-npx hardhat test
-```
+Tx2 — Transfer 50 CAMP (higher tip)
+Priority fee: 3 gwei
+Effective gas price: ~3.09 gwei
+Event: Transfer(50 CAMP)
 
-You can also selectively run the Solidity or `node:test` tests:
+Tx3 — Approval of 25 CAMP
+Priority fee: 2 gwei
+Effective gas price: ~2.08 gwei
+Event: Approval(25 CAMP)
 
-```shell
-npx hardhat test solidity
-npx hardhat test nodejs
-```
+Analysis
 
-### Make a deployment to Sepolia
+Tx1 landed first (block 17), followed by Tx2 (block 18).
+Tx2 had the higher priority fee, so it paid more gas per unit.
+Effective gas price = base fee + tip (per EIP-1559).
+Events confirmed correct transfer/approval values.
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
 
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
-
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
-
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+Deliverables
+contracts/CampusCredit.sol
+scripts/deploy.ts
+scripts/interact.ts
+scripts/analyze.ts
+report.md
+screenshots/
